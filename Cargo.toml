@@ -1,0 +1,29 @@
+[package]
+name = "swinging-door"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Keeps only the readings of a sensor that matter, with a maximum error that is never exceeded"
+authors = ["Fernando Dilland"]
+license = "MIT"
+repository = "https://github.com/fernandodilland/swinging-door"
+documentation = "https://docs.rs/swinging-door"
+readme = "README.md"
+keywords = ["compression", "sensor", "telemetry", "timeseries", "downsampling"]
+categories = ["algorithms", "compression", "embedded", "no-std"]
+exclude = [".github/", "docs/"]
+
+[dev-dependencies]
+evenbench = "1"
+proptest = "1"
+
+[[bench]]
+name = "speed"
+harness = false
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
