@@ -12,7 +12,7 @@ to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The README says with which conditions the tolerance is proved, and what the limit of 16 readings costs.
+- The README and the documentation say with which conditions the tolerance is proved. The README also says what the limit of 16 readings costs.
 
 ## [1.0.0] - 2026-12-29
 

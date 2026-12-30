@@ -29,8 +29,11 @@
 //!
 //! # What it promises
 //!
-//! - The error is never above the tolerance. That includes the errors of the floating point
-//!   numbers, both here and in [`interpolate`].
+//! - The error is never above the tolerance. That includes the errors of the floating-point
+//!   numbers, both here and in [`interpolate`]. The
+//!   [preprint](https://doi.org/10.5281/zenodo.25803199) proves it with two conditions: the
+//!   tolerance is at least 2⁻¹⁰²², and no line lasts more than 2¹⁰²² times the time between
+//!   its first two readings. No real sensor breaks them.
 //! - What it keeps are readings, with their exact time and value. It does not invent any.
 //! - The first and the last one are always kept.
 //!
