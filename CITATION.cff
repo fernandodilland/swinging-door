@@ -10,8 +10,8 @@ authors:
     orcid: https://orcid.org/0009-0009-4639-2082
 repository-code: https://github.com/fernandodilland/swinging-door
 license: MIT
-version: 1.0.0
-date-released: "2026-12-29"
+version: 1.0.1
+date-released: "2026-12-30"
 preferred-citation:
   type: generic
   title: "Swinging Door Trending and Its Tolerance: Sharp Error Bounds and a Floating-Point Guarantee"

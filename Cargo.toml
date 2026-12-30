@@ -1,6 +1,6 @@
 [package]
 name = "swinging-door"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 rust-version = "1.88"
 description = "Keeps only the readings of a sensor that matter, with a maximum error that is never exceeded"
