@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/swinging-door?style=social&logo=rust)](https://crates.io/crates/swinging-door)
 [![docs.rs](https://img.shields.io/docsrs/swinging-door?style=social&logo=docsdotrs)](https://docs.rs/swinging-door)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/swinging-door/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/swinging-door/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25803199-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25803199)
 
 Ne garde que les mesures d'un capteur qui comptent, avec une erreur maximale jamais dépassée.
 
@@ -19,9 +20,10 @@ C'est une journée d'un thermomètre avec un peu de bruit, une mesure par second
 `cargo run --example sensor`. Reliez les 14 par des droites, et aucune des 86 400 ne s'en écarte
 de plus de 0,2 degré.
 
-C'est une implémentation indépendante du swinging door trending, l'algorithme qu'utilisent les
-historiens de données industriels, et que propose le paquet Python [swinging-door](https://pypi.org/project/swinging-door/). Ce n'est pas un portage de
-ce paquet, et il diffère sur un point : ici, la tolérance est une promesse.
+C'est une implémentation indépendante du swinging door trending, l'algorithme qu'utilisent
+les historiens de données industriels, et que propose le paquet Python
+[swinging-door](https://pypi.org/project/swinging-door/). Ce n'est pas un portage de ce
+paquet, et il choisit les points d'une autre façon.
 
 ## Utilisation
 
@@ -52,7 +54,11 @@ swinging_door::interpolate(&kept, 1234.5); // the value at any time
 
 ## Ce qu'il promet
 
-- L'erreur ne dépasse jamais la tolérance, y compris l'arrondi des nombres à virgule flottante.
+- L'erreur ne dépasse jamais la tolérance, y compris l'arrondi des nombres à virgule
+  flottante. La [prépublication](https://doi.org/10.5281/zenodo.25803199) le démontre sous
+  deux conditions : la tolérance est d'au moins 2⁻¹⁰²², et aucune ligne ne dure plus de
+  2¹⁰²² fois le temps entre ses deux premières mesures. Aucun capteur réel ne les enfreint.
+  Si des temps comme 10⁻¹⁷¹ et 10¹⁴⁹ se côtoient, l'erreur peut être plus grande.
 - Ce qu'il garde, ce sont des mesures, avec leur temps et leur valeur exacts. Il n'en invente
   aucune.
 - La première et la dernière sont toujours gardées.
@@ -74,6 +80,15 @@ L'erreur de ce crate n'a jamais dépassé 1. Le minimum possible vaut pour cette
 connaissant toutes les mesures à l'avance. Pour le reproduire :
 `python tests/data/kept.py table`.
 
+## Article
+
+La démonstration que la tolérance est respectée avec des nombres à virgule flottante, avec
+ses deux conditions, et les erreurs maximales de l'algorithme classique se trouvent dans une
+prépublication de
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082) : ["Swinging Door Trending and Its Tolerance: Sharp Error Bounds and a Floating-Point Guarantee"](https://doi.org/10.5281/zenodo.25803199), 2026 (en anglais).
+
+Pour citer l'article ou ce crate, utilisez [CITATION.cff](../CITATION.cff).
+
 ## Avant de l'utiliser
 
 - **Les mesures gardées arrivent en retard**, car il a besoin des suivantes pour décider. Tant
@@ -81,6 +96,10 @@ connaissant toutes les mesures à l'avance. Pour le reproduire :
   heure. Si le programme s'arrête sans appeler `finish`, vous perdez le dernier tronçon.
 - **Donnez-lui une tolérance supérieure au bruit du capteur.** Avec une valeur inférieure, il
   n'écarte presque rien.
+- **Si vous mesurez beaucoup plus souvent, il garde plus de points.** Pour trouver la fin de
+  chaque ligne, il regarde jusqu'à 16 mesures après la dernière qui pourrait être gardée.
+  Dans une marche aléatoire simulée d'un million de mesures, il en a gardé 40 % de plus que
+  sans cette limite, et avec 10 000, 2 % de plus.
 - **Il traite une seule valeur.** Avec plusieurs, utilisez une porte pour chacune.
 - **Les temps sont des `f64`.** Des secondes depuis 1970 conviennent. Pour des nanosecondes,
   soustrayez d'abord la première.
@@ -94,10 +113,10 @@ Un million de mesures prend 34 ms, sur un ordinateur ayant une autre charge lég
 
 ## Comment il est testé
 
-Il garde les mêmes mesures qu'une autre version, écrite en Python avec des fractions exactes,
-sur cinq séries de 1 000 avec trois tolérances chacune. La promesse est aussi vérifiée, sans
-aucune marge, sur des milliers de séries aléatoires, avec des nombres allant des plus petits aux
-plus grands.
+Il garde les mêmes mesures qu'une autre version, écrite en Python avec des fractions
+exactes, sur cinq séries de 1 000 avec trois tolérances chacune. La promesse est aussi
+vérifiée, sans aucune marge, sur des milliers de séries aléatoires, avec des nombres très
+petits et très grands.
 
 L'algorithme est de [E. H. Bristol](https://patents.google.com/patent/US4669097A/en), et le brevet a expiré. Ne garder que des points dont
 la droite passe près de tous les autres vient de [Sklansky et Gonzalez (1980)](https://doi.org/10.1016/0031-3203(80)90031-X).

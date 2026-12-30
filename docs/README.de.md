@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/swinging-door?style=social&logo=rust)](https://crates.io/crates/swinging-door)
 [![docs.rs](https://img.shields.io/docsrs/swinging-door?style=social&logo=docsdotrs)](https://docs.rs/swinging-door)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/swinging-door/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/swinging-door/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25803199-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25803199)
 
 Behält nur die Messwerte eines Sensors, auf die es ankommt, mit einem maximalen Fehler, der nie
 überschritten wird.
@@ -21,9 +22,9 @@ Das ist ein Tag eines Thermometers mit etwas Rauschen, ein Messwert pro Sekunde:
 als 0,2 Grad entfernt.
 
 Es ist eine unabhängige Implementierung von Swinging Door Trending, dem Algorithmus, den
-industrielle Datenarchive (Historians) verwenden und den das Python-Paket [swinging-door](https://pypi.org/project/swinging-door/) hat. Es ist keine
-Portierung dieses Pakets und unterscheidet sich in einem Punkt: Hier ist die Toleranz ein
-Versprechen.
+industrielle Datenarchive (Historians) verwenden und den das Python-Paket
+[swinging-door](https://pypi.org/project/swinging-door/) hat. Es ist keine Portierung dieses
+Pakets und wählt die Punkte auf andere Weise.
 
 ## Verwendung
 
@@ -55,6 +56,10 @@ swinging_door::interpolate(&kept, 1234.5); // the value at any time
 ## Was es verspricht
 
 - Der Fehler liegt nie über der Toleranz, einschließlich der Rundung der Gleitkommazahlen.
+  Der [Preprint](https://doi.org/10.5281/zenodo.25803199) beweist das unter zwei
+  Bedingungen: Die Toleranz ist mindestens 2⁻¹⁰²², und keine Linie dauert länger als das
+  2¹⁰²²-Fache der Zeit zwischen ihren ersten beiden Messwerten. Kein echter Sensor verletzt
+  sie. Kommen Zeiten wie 10⁻¹⁷¹ und 10¹⁴⁹ zusammen vor, kann der Fehler größer sein.
 - Was es behält, sind Messwerte mit ihrer genauen Zeit und ihrem genauen Wert. Es erfindet
   keine.
 - Der erste und der letzte werden immer behalten.
@@ -75,6 +80,14 @@ an den anderen liegt. Sein Fehler kann daher fast doppelt so groß wie die Toler
 Der Fehler dieses Crates lag nie über 1. So wenige wie möglich gilt für dasselbe Versprechen,
 wenn alle Messwerte im Voraus bekannt sind. Zum Wiederholen: `python tests/data/kept.py table`.
 
+## Artikel
+
+Der Beweis, dass die Toleranz mit Gleitkommazahlen eingehalten wird, mit seinen zwei
+Bedingungen, und die größten Fehler des klassischen Algorithmus stehen in einem Preprint von
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082): ["Swinging Door Trending and Its Tolerance: Sharp Error Bounds and a Floating-Point Guarantee"](https://doi.org/10.5281/zenodo.25803199), 2026 (auf Englisch).
+
+Um den Artikel oder dieses Crate zu zitieren, verwende [CITATION.cff](../CITATION.cff).
+
 ## Bevor du es verwendest
 
 - **Behaltene Messwerte kommen verspätet**, weil es die folgenden braucht, um zu entscheiden.
@@ -83,6 +96,10 @@ wenn alle Messwerte im Voraus bekannt sind. Zum Wiederholen: `python tests/data/
   Abschnitt.
 - **Gib ihm eine Toleranz über dem Rauschen des Sensors.** Mit einer darunter lässt es kaum etwas
   weg.
+- **Wenn du viel öfter misst, behält es mehr Punkte.** Um das Ende jeder Linie zu finden,
+  schaut es bis zu 16 Messwerte über den letzten hinaus, der behalten werden könnte. In
+  einer simulierten Irrfahrt mit einer Million Messwerten behielt es 40 % mehr als ohne
+  diese Grenze, und mit 10.000 waren es 2 % mehr.
 - **Es ist für einen Wert.** Bei mehreren nimm eine Tür für jeden.
 - **Die Zeiten sind `f64`.** Sekunden seit 1970 sind in Ordnung. Bei Nanosekunden zieh vorher den
   ersten Wert ab.
@@ -97,9 +114,9 @@ Eine Million Messwerte dauert 34 ms, auf einem Computer mit etwas anderer Last. 
 ## Wie es getestet wird
 
 Es behält dieselben Messwerte wie eine andere Version, die in Python mit exakten Brüchen
-geschrieben ist, in fünf Reihen von 1.000 mit je drei Toleranzen. Das Versprechen wird auch ohne
-jeden Spielraum in Tausenden zufälliger Reihen geprüft, mit Zahlen von den kleinsten bis zu den
-größten.
+geschrieben ist, in fünf Reihen von 1.000 mit je drei Toleranzen. Das Versprechen wird auch
+ohne jeden Spielraum in Tausenden zufälliger Reihen geprüft, mit sehr kleinen und sehr
+großen Zahlen.
 
 Der Algorithmus stammt von [E. H. Bristol](https://patents.google.com/patent/US4669097A/en), und das Patent ist abgelaufen. Nur Punkte zu
 behalten, deren Linie nahe an allen anderen liegt, stammt von
